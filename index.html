@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#AA001C">
 <link rel="icon" href="data:,">
 <title>Ex Libris · Kejsi Kureta</title>
 <meta name="claude:search" content="A mobile-first animated greeting story in a phone-shaped 9:16 frame, built card by card. Card 01 is a yellow poster with cartoon eyes and a heavy black Albanian sentence; card 02 is a pink poster with three expressive cartoon faces reacting to yellow text; card 03 is a blue poster whose calm eyes open step by step into googly eyes at the twist; card 04 is a purple poster where a dense scribble character drawn live by invisible pencils looks smug, then grows legs from its own line, turns embarrassed and hurries off. A fine arrow line at the bottom moves to the next card; a review bar switches cards and animation alternatives.">
@@ -31,6 +32,9 @@ body{background:#161616;color:#f2f2f2;font:15px/1.4 system-ui,-apple-system,"Seg
 #bar>button,#bar select{background:#222}
 button:focus-visible,select:focus-visible{outline:2px solid #FFDC10;outline-offset:2px}
 #msg{color:#FFDC10;font-size:13px;flex:1 1 160px}
+/* browser bars: Safari 26 tints its bars from the page background, older Safari and Android Chrome from theme-color; both follow the current card.
+   The page background is never seen inside the gift (the cards cover it); it only colours the bars. Tested configuration: change when the slide starts, 0.7 s fade. */
+html,body{background-color:#AA001C;transition:background-color .7s cubic-bezier(.7,0,.2,1)}
 #stage{flex:1;position:relative;display:grid;place-items:center;overflow:hidden}
 #frame{position:relative;transform-origin:50% 50%}
 .framed #frame{box-shadow:0 0 0 1px #333,0 20px 60px #000a;border-radius:6px;overflow:hidden}
@@ -2150,7 +2154,11 @@ const timer=(f,ms)=>T.push(setTimeout(f,ms));
 function hideNav(){nav.style.transition='none';card.classList.remove('shownav');void nav.offsetWidth;nav.style.transition=''}
 
 /* show card i; dir: 0 = cut (review), 1 = forward push, -1 = back push */
+const BAR={c11:'#AA001C',c1:'#FFDC10',c2:'#FF8A3D',c4:'#D6156C',c10:'#C4431D',c3:'#9E0F45',c6:'#BC0000',c7:'#BC0000',c8:'#BC0000',c12:'#C9AE8F',c13:'#C9AE8F'};
+const barMeta=document.querySelector('meta[name="theme-color"]');
+function barColour(id){const c=BAR[id];if(!c)return;document.documentElement.style.backgroundColor=c;document.body.style.backgroundColor=c;if(barMeta)barMeta.setAttribute('content',c)}
 function show(i,dir=0){
+  barColour(CARDS[i]&&CARDS[i].el.id);
   T.forEach(clearTimeout);T=[];SCENE.stop();SCENE5.stop();SCENE6.stop();SCENE7.stop();SCENE8.stop();SCENE9.stop();SCENE10.stop();SCENE11.stop();SCENE12.stop();SCENE13.stop();
   const prev=CARDS[cur],c=CARDS[i];
   hideNav();
